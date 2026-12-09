@@ -1428,10 +1428,8 @@ impl Launcher {
                     },
                 )),
             );
-        // RustCraft's own instance can't be deleted, nor one while a game runs.
-        let can_delete = instance.kind != InstanceKind::Default
-            && self.client.is_none()
-            && self.starting_client.is_none();
+        // RustCraft's own instance is hidden rather than trashed; none while a game runs.
+        let can_delete = self.client.is_none() && self.starting_client.is_none();
         let gone = instance.id.clone();
         let delete = item("delete", "delete-02", delete_label.into(), true);
         let delete = if can_delete {

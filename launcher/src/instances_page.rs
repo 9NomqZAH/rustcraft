@@ -1003,15 +1003,12 @@ impl Launcher {
 }
 
 impl Launcher {
-    /// Delete…, for every instance but RustCraft's own (the game's home); not while a game runs.
+    /// Delete… for every instance; RustCraft's own is hidden, not trashed. Not while a game runs.
     pub(super) fn delete_button(
         &self,
         instance: &Instance,
         cx: &mut Context<Self>,
     ) -> Option<Stateful<Div>> {
-        if instance.kind == InstanceKind::Default {
-            return None;
-        }
         let t = self.theme;
         let delete = button("instance-delete", "Delete…", Kind::Ghost, &t);
         if self.client.is_some() || self.starting_client.is_some() {
@@ -1038,8 +1035,13 @@ impl Launcher {
         }
         let t = self.theme;
         let id = instance.id.clone();
+        let hiding = instance.kind == InstanceKind::Default;
         let line = match &self.instances.delete_error {
             Some(e) => e.clone(),
+            None if hiding => trf(
+                "Hide {name} from the list? Its worlds and settings stay where they are.",
+                &[("name", &instance.name)],
+            ),
             None => trf(
                 "Move {name} to the Trash, with its worlds and settings? You can get it back from there.",
                 &[("name", &instance.name)],
@@ -1063,12 +1065,16 @@ impl Launcher {
                     )),
                 )
                 .child(
-                    button("instance-trash", "Move to Trash", Kind::Secondary, &t).on_click(
-                        cx.listener(move |this, _: &ClickEvent, _, cx| {
-                            this.delete_instance(&id);
-                            cx.notify();
-                        }),
-                    ),
+                    button(
+                        "instance-trash",
+                        if hiding { "Hide" } else { "Move to Trash" },
+                        Kind::Secondary,
+                        &t,
+                    )
+                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        this.delete_instance(&id);
+                        cx.notify();
+                    })),
                 ),
         )
     }

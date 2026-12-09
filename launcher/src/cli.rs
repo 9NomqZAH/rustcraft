@@ -276,8 +276,10 @@ enum InstanceCmd {
     /// Rename an instance (its folder stays)
     Rename { instance: String, name: String },
     /// Delete an instance: its folder (worlds, options, packs) goes to the Trash, where you can
-    /// get it back. RustCraft's own instance stays
+    /// get it back. RustCraft's own instance is hidden from the list instead
     Delete { instance: String },
+    /// Bring a hidden instance back to the list
+    Unhide { instance: String },
     /// Set an instance's icon: a block or item name from your prepared files (grass_block),
     /// a colour (#3fa7d6), or none
     Icon { instance: String, icon: String },
@@ -3009,7 +3011,17 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             let gone = instances::delete(&instance)?;
             match as_json {
                 true => json(serde_json::json!({"deleted": gone.id, "trashed": gone.work})),
+                false if gone.kind == instances::Kind::Default => {
+                    println!("{} is hidden. `rustcraft instance unhide {}` brings it back.", gone.name, gone.id)
+                }
                 false => println!("{} is in the Trash.", gone.name),
+            }
+        }
+        InstanceCmd::Unhide { instance } => {
+            instances::unhide(&instance)?;
+            match as_json {
+                true => json(serde_json::json!({"unhidden": instance})),
+                false => println!("{instance} is back in the list."),
             }
         }
         InstanceCmd::Rename { instance, name } => {

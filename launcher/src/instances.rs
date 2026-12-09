@@ -236,6 +236,9 @@ pub struct Meta {
     /// ([`switch`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub java_kept: Option<JavaGame>,
+    /// Left out of the instance list (RustCraft's own can be hidden, never trashed).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub hidden: bool,
 }
 
 /// A Minecraft: Java Edition instance: the real game of one version, with the Java it runs on
@@ -285,6 +288,10 @@ pub const DEFAULT_MEMORY_MB: u32 = 4096;
 
 fn is_zero(n: &u64) -> bool {
     *n == 0
+}
+
+fn is_false(b: &bool) -> bool {
+    !*b
 }
 
 /// `instances.json`: each instance's choices, by id.
@@ -523,6 +530,18 @@ fn list_with_packs(
     out.extend(ports.into_iter().map(|pack| port_instance(store, pack)));
     out.extend(packs.into_iter().map(|pack| registry_instance(store, pack)));
     out[1..].sort_by_key(|i| (i.group.clone(), i.name.to_lowercase()));
+    // Hidden instances leave the list; Play always keeps at least RustCraft's own.
+    out.retain(|i| !store.instances.get(&i.id).is_some_and(|m| m.hidden));
+    if out.is_empty() {
+        out.push(instance_at(
+            store,
+            DEFAULT.into(),
+            "RustCraft".into(),
+            Kind::Default,
+            game_home.to_path_buf(),
+            game_home.to_path_buf(),
+        ));
+    }
     out
 }
 
@@ -690,6 +709,26 @@ pub fn delete_with_selection(query: &str) -> Result<(Instance, Result<(), String
     Ok((gone, saved))
 }
 
+/// Brings a hidden instance back to the list, by id or name.
+pub fn unhide(query: &str) -> Result<(), String> {
+    let data = backend::data_dir();
+    let _lock = lock_store(&data)?;
+    let mut store = Store::load(&data)?;
+    let q = query.trim();
+    let id = store
+        .instances
+        .iter()
+        .find(|(id, m)| {
+            id.as_str() == q || m.name.as_deref().is_some_and(|n| n.eq_ignore_ascii_case(q))
+        })
+        .map(|(id, _)| id.clone())
+        .ok_or_else(|| format!("No instance {q}: rustcraft instance list shows them"))?;
+    if let Some(m) = store.instances.get_mut(&id) {
+        m.hidden = false;
+    }
+    store.save(&data)
+}
+
 fn delete_in(
     game_home: &Path,
     data: &Path,
@@ -701,10 +740,14 @@ fn delete_in(
     let own = own_folders(game_home)?.unwrap_or_default();
     let instance = find_in(&list_with_store(game_home, own, &store), query)?;
     if instance.kind == Kind::Default {
-        return Err(format!(
-            "{} is the game's own folder: it can't be deleted.",
-            instance.name
-        ));
+        // The game's own folder can't be trashed; hiding takes it out of the list instead.
+        store
+            .instances
+            .entry(instance.id.clone())
+            .or_default()
+            .hidden = true;
+        store.save(data)?;
+        return Ok(instance);
     }
     trash(&instance.work)
         .map_err(|e| format!("{} could not go to the Trash: {e}", instance.name))?;
