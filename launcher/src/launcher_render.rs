@@ -32,10 +32,6 @@ impl Render for Launcher {
         sky::set_preference(self.settings.reduce_motion);
         cx.set_reduce_motion(motion::still());
         self.scale = window.scale_factor();
-        self.perf.frame();
-        if self.bench.as_ref().is_some_and(perf::Bench::scrolling) {
-            self.bench_scroll(window);
-        }
         self.servers.note_focus(window, cx);
         self.friend_focused = self.friend_focus.is_focused(window);
         self.mods.note_focus(window);
@@ -139,7 +135,6 @@ impl Render for Launcher {
                         }
                     }
                     "escape" if this.welcome_escape() => {}
-                    "escape" if this.consent_escape() => {}
                     "escape" if this.native_log_escape() => {}
                     "escape" if this.servers_escape() => {}
                     "escape" if this.instance_escape() => {}
@@ -204,8 +199,6 @@ impl Render for Launcher {
         }
         if self.welcoming() {
             root = root.child(self.welcome_screen(cx));
-        } else if self.asking_consent() {
-            root = root.child(self.consent_screen(cx));
         }
         if self.asking_owner() {
             root = root.child(self.owner_screen(cx));
@@ -302,19 +295,6 @@ impl Launcher {
         }
         window.request_animation_frame();
         (reveal, held.as_secs_f32())
-    }
-
-    /// `rustcraft benchmark`: scroll the page a little on every frame, back to the top at
-    /// the bottom, so the frame times measure scrolling.
-    pub(crate) fn bench_scroll(&mut self, window: &mut Window) {
-        let handle = &self.content_scroll.handle;
-        let mut offset = handle.offset();
-        offset.y -= px(24.);
-        if -offset.y > handle.max_offset().y {
-            offset.y = px(0.);
-        }
-        handle.set_offset(offset);
-        window.request_animation_frame();
     }
 
     pub(crate) fn skip_opening(&mut self) {

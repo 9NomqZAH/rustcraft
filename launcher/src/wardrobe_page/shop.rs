@@ -203,7 +203,7 @@ impl Launcher {
         let page = div().flex().flex_col().gap(px(28.));
         let title = ui::page_head(
             tr("Shop"),
-            tr("Try cosmetics on here. You pay on playhorizon.dev."),
+            tr("Try cosmetics on here."),
         )
         .mb(px(0.));
         if self.wardrobe.is_none() && self.wardrobe_account().is_none() {

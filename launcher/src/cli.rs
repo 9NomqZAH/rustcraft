@@ -145,44 +145,6 @@ enum AccountCmd {
 }
 
 #[derive(Subcommand)]
-enum DataCmd {
-    /// What is allowed, the install ID and how many items wait (the default)
-    Status,
-    /// Turn kinds on: performance, crashes, bugs, benchmarks, or all
-    Allow {
-        #[arg(required = true)]
-        kinds: Vec<String>,
-    },
-    /// Turn kinds off: performance, crashes, bugs, benchmarks, or all
-    Deny {
-        #[arg(required = true)]
-        kinds: Vec<String>,
-    },
-    /// Print exactly what would be sent
-    Show,
-    /// Delete everything sent from here, and what waits, and take a new install ID
-    Delete,
-    /// Send what is waiting now
-    Send,
-    /// Send a bug report you write; it is printed first, as it would leave
-    Bug {
-        text: String,
-        /// Add the end of the game's log (scrubbed, without chat)
-        #[arg(long)]
-        log: bool,
-        /// Send without asking
-        #[arg(long)]
-        yes: bool,
-    },
-    /// Upload a benchmark report (docs/benchmark-report.md); it is printed first
-    Benchmark {
-        file: PathBuf,
-        #[arg(long)]
-        yes: bool,
-    },
-}
-
-#[derive(Subcommand)]
 enum ModpackCmd {
     /// The imported packs and their coverage (the default)
     List,
@@ -942,20 +904,6 @@ enum Cmd {
         #[arg(long)]
         remove: bool,
     },
-    /// Write a bug report to a file you attach to the issue by hand; nothing is sent
-    /// (docs/telemetry.md)
-    BugReport {
-        text: String,
-        /// Add the end of the game's log (names and worlds hidden, without chat)
-        #[arg(long)]
-        log: bool,
-    },
-    /// Opt-in data collection (docs/telemetry.md): what is allowed, what would be sent, and
-    /// deleting it; all off until you allow a kind
-    Data {
-        #[command(subcommand)]
-        action: Option<DataCmd>,
-    },
     /// Instances: separate game folders, each with its own worlds, options and packs
     Instance {
         #[command(subcommand)]
@@ -1030,13 +978,6 @@ enum Cmd {
         /// Omit to show the current state
         #[arg(value_parser = ["on", "off"])]
         state: Option<String>,
-    },
-    /// Measure the launcher: starts (the first is the cold one), page switching, idle CPU and
-    /// memory, the release list fetch; writes a benchmark report to benchmarks/ in its data folder
-    Benchmark {
-        /// How many times to start it
-        #[arg(long, default_value_t = 5)]
-        repeats: usize,
     },
 }
 
@@ -1648,15 +1589,6 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             }
         }
         Cmd::Account { action } => account_command(action.unwrap_or(AccountCmd::List), as_json)?,
-        Cmd::Data { action } => data(action.unwrap_or(DataCmd::Status), as_json)?,
-        Cmd::Benchmark { repeats } => {
-            let path = crate::perf::benchmark(repeats.max(1))?;
-            if as_json {
-                json(serde_json::json!({ "report": path }));
-            } else {
-                println!("{}", path.display());
-            }
-        }
         Cmd::Links => {
             let links = backend::links();
             if as_json {
@@ -1819,20 +1751,6 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             horizon_launcher::dist::refresh()?;
             horizon_launcher::dist::snapshot()?.releases()?;
             println!("RustCraft's update lists were fetched again.");
-        }
-        Cmd::BugReport { text, log } => {
-            if let Some(note) = old_launcher_note() {
-                eprintln!("{note}");
-            }
-            let path = horizon_launcher::bug_report::write(&text, log)?;
-            if as_json {
-                json(serde_json::json!({ "path": path }));
-            } else {
-                println!(
-                    "Wrote {}: read it, then attach it to your issue.",
-                    path.display()
-                );
-            }
         }
         Cmd::DesktopEntry { remove } => {
             let mut settings = backend::Settings::load();
@@ -2124,90 +2042,6 @@ fn account_command(action: AccountCmd, as_json: bool) -> Result<(), String> {
             accounts.play_as(&a.uuid)?;
             accounts.save()?;
             println!("The game plays as {}.", a.name);
-        }
-    }
-    Ok(())
-}
-/// What a bug report says first when a newer launcher is out (#18631).
-fn old_launcher_note() -> Option<String> {
-    use horizon_launcher::bug_report;
-    bug_report::old_launcher_note(backend::VERSION, bug_report::newer_launcher().as_deref())
-}
-
-/// `data`: the same consent as Settings → Data collection.
-fn data(action: DataCmd, as_json: bool) -> Result<(), String> {
-    use horizon_launcher::telemetry;
-    let review =
-        |item: &horizon_telemetry::Item, yes: bool, note: Option<String>| -> Result<bool, String> {
-            println!(
-                "{}",
-                serde_json::to_string_pretty(item).map_err(|e| e.to_string())?
-            );
-            if let Some(note) = note {
-                eprintln!("{note}");
-            }
-            if yes {
-                return Ok(true);
-            }
-            if !std::io::stdin().is_terminal() {
-                return Err("Add --yes to send it without asking.".into());
-            }
-            eprint!("Send this? [y/N] ");
-            let mut line = String::new();
-            std::io::stdin()
-                .read_line(&mut line)
-                .map_err(|e| e.to_string())?;
-            Ok(line.trim().eq_ignore_ascii_case("y"))
-        };
-    match action {
-        DataCmd::Status => {
-            let status = telemetry::status_json();
-            if as_json {
-                json(status);
-                return Ok(());
-            }
-            let consent = telemetry::consent();
-            if consent.needs_asking() {
-                println!("Not answered yet: nothing is collected.");
-            }
-            for (kind, name, _, _) in telemetry::SWITCHES {
-                let on = consent.allows(kind);
-                println!("{name}: {}", if on { "on" } else { "off" });
-            }
-            println!("Waiting to be sent: {}", status["waiting"]);
-            match horizon_telemetry::endpoint() {
-                Some(url) => println!("Server: {url}"),
-                None => println!("Server: turned off (HORIZON_TELEMETRY_URL=off), nothing is sent"),
-            }
-        }
-        DataCmd::Allow { kinds } => {
-            telemetry::set(&telemetry::parse_kinds(&kinds)?, true)?;
-            return data(DataCmd::Status, as_json);
-        }
-        DataCmd::Deny { kinds } => {
-            telemetry::set(&telemetry::parse_kinds(&kinds)?, false)?;
-            return data(DataCmd::Status, as_json);
-        }
-        DataCmd::Show => {
-            let (what, text) = telemetry::preview();
-            eprintln!("{what}");
-            println!("{text}");
-        }
-        DataCmd::Delete => println!("{}", telemetry::delete_my_data()?),
-        DataCmd::Send => println!("{:?}", telemetry::send()),
-        DataCmd::Bug { text, log, yes } => {
-            telemetry::ensure_allowed(horizon_telemetry::Kind::Bug)?;
-            let item = telemetry::bug_report(&text, log)?;
-            if review(&item, yes, old_launcher_note())? {
-                println!("{}", telemetry::submit(&item)?);
-            }
-        }
-        DataCmd::Benchmark { file, yes } => {
-            telemetry::ensure_allowed(horizon_telemetry::Kind::Benchmark)?;
-            let item = telemetry::benchmark_report(&file)?;
-            if review(&item, yes, None)? {
-                println!("{}", telemetry::submit(&item)?);
-            }
         }
     }
     Ok(())

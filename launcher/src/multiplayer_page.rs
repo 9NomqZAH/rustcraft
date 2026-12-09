@@ -69,7 +69,7 @@ impl Launcher {
             let address = ip.clone();
             let task = cx
                 .background_executor()
-                .spawn(async move { horizon_launcher::telemetry::server_players(&address) });
+                .spawn(async move { horizon_launcher::server_list::server_players(&address) });
             cx.spawn(async move |this, cx| {
                 let answer = task.await;
                 let _ = this.update(cx, |this, cx| {

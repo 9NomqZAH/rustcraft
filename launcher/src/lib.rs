@@ -60,7 +60,6 @@ pub mod shop;
 pub mod shortcut;
 pub mod sources;
 pub mod tailscale;
-pub mod telemetry;
 pub mod themes;
 pub mod uninstall_aside;
 pub mod update_handoff;
@@ -76,7 +75,6 @@ pub mod storage;
 
 pub mod cache_cleanup;
 
-pub mod bug_report;
 
 #[cfg(test)]
 mod test_support;

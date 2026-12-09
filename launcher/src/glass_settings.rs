@@ -722,7 +722,6 @@ impl Launcher {
             game,
             network,
             section(6).child(self.glass_storage(cx)),
-            section(7).child(self.collection_section(cx)),
             ai,
             about,
         ]

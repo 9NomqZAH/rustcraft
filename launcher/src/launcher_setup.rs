@@ -178,8 +178,6 @@ impl Launcher {
             wardrobe_marks: Default::default(),
             wardrobe_reload: false,
             shop: Default::default(),
-            shop_status: None,
-            shop_kept: None,
             // The first draw takes the launcher theme from Settings.
             restyle: true,
             background_error: None,
@@ -244,17 +242,11 @@ impl Launcher {
             quick_play: None,
             client_run: None,
             client_vars: Vec::new(),
-            collection: collection::Collection::load(),
             agents: agents_page::AgentsUi::default(),
-            playing: None,
-            official_players: None,
             tx,
             rx,
             _appearance: appearance,
             _activation: cx.observe_window_activation(window, |_, _, cx| cx.notify()),
-            perf: perf::Perf::new("session"),
-            install_started: None,
-            prepare_started: None,
             prepare_tag: None,
             download_seen: None,
             home_tab: home_tabs::HomeTab::from_env(),
@@ -266,9 +258,7 @@ impl Launcher {
             instance_mods: Default::default(),
             mod_preview: Default::default(),
             project_icons: Default::default(),
-            play_pressed: None,
             play_step: Default::default(),
-            bench: perf::Bench::from_env(),
             packs: Vec::new(),
             registry_packs: Vec::new(),
             packs_loaded: None,
@@ -309,9 +299,6 @@ impl Launcher {
             this.page = Page::Settings;
         }
         this.reload_instances();
-        if this.bench.is_some() {
-            this.perf.keep_local_log(false);
-        }
         let tx = this.tx.clone();
         let keychain_tx = this.tx.clone();
         // Asking the keychain can block (D-Bus), so not on this thread.
@@ -332,7 +319,6 @@ impl Launcher {
         this.fetch_startup_releases();
         this.mods_auto_update();
         this.fetch_links();
-        this.watch_shop(cx);
         if home::getting_ready_preview() {
             this.preparing = true;
             this.play_when_prepared = this
@@ -366,9 +352,6 @@ impl Launcher {
         }
         // What the game and the launcher kept, if the player allows it and there is a server.
         this.mod_preview_from_env();
-        telemetry::send_in_background();
-        telemetry::watch_playing(this.tx.clone());
-        telemetry::watch_official(this.tx.clone());
         this
     }
 

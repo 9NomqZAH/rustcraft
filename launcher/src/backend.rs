@@ -18,8 +18,8 @@ pub fn issues_url() -> String {
     horizon_addresses::ISSUES.to_owned()
 }
 pub const README_URL: &str = horizon_addresses::LAUNCHER_README;
-/// The players' page on connecting an AI agent (the website's docs/agents.md).
-pub const AGENT_DOCS_URL: &str = "https://playhorizon.dev/docs/agents";
+/// The modding docs page the agents section links to: the project's repository for now.
+pub const AGENT_DOCS_URL: &str = "https://github.com/rustcraft-launcher/rustcraft";
 /// This launcher's version: the release workflow sets `HORIZON_LAUNCHER_VERSION` from the
 /// tag it builds (no version-bump commits); other builds say Cargo.toml's.
 pub const VERSION: &str = version_or(option_env!("HORIZON_LAUNCHER_VERSION"));
@@ -2716,9 +2716,9 @@ pub fn prepare_in_process(options: &prepare::Options, log: &dyn Fn(String)) -> R
     .map(|_| ())
 }
 
-/// Where the game keeps saves and options.txt: `HORIZON_HOME`, else `horizon` in the platform's
-/// data folder (~/.local/share/horizon on Linux, as the release folders' horizon.sh uses). It is
-/// never inside a version folder, so installing, updating or removing a version keeps the saves.
+/// Where the game keeps saves and options.txt: `HORIZON_HOME`, else `rustcraft-game` in the
+/// platform's data folder. It is never inside a version folder, so installing, updating or
+/// removing a version keeps the saves.
 pub fn game_home() -> PathBuf {
     if let Some(home) = std::env::var_os("HORIZON_HOME").filter(|h| !h.is_empty()) {
         return PathBuf::from(home);
@@ -2731,9 +2731,15 @@ pub fn game_home() -> PathBuf {
     if let Ok(Some(roots)) = crate::data_location::configured_roots() {
         return roots.game;
     }
-    dirs::data_dir()
-        .unwrap_or_else(std::env::temp_dir)
-        .join("horizon")
+    let base = dirs::data_dir().unwrap_or_else(std::env::temp_dir);
+    let dir = base.join("rustcraft-game");
+    // A fork of Horizon keeps the game's saves where Horizon's launcher left them until
+    // RustCraft's own folder exists.
+    let legacy = base.join("horizon");
+    if !dir.exists() && legacy.exists() {
+        return legacy;
+    }
+    dir
 }
 
 /// Whether No AI is on: every AI feature hidden and off (`horizon_platform::no_ai`, kept in the
@@ -3105,7 +3111,7 @@ pub fn client_command(tag: &str) -> Command {
     }
     crate::run_leases::mark(&mut cmd, &version_dir(tag));
     strip_launcher_render_env(&mut cmd);
-    crate::telemetry::ping_only_if_allowed(&mut cmd, !Settings::load().ping_off);
+    cmd.env("HORIZON_NO_HEARTBEAT", "1");
     cmd.current_dir(&home)
         .env("HORIZON_HOME", &home)
         .env_remove("HORIZON_ACCOUNT_SESSIONS")
@@ -7436,9 +7442,9 @@ pub fn {f}("
     #[test]
     fn links_fall_back_to_the_built_in_ones() {
         let defaults = Links::default();
-        assert_eq!(defaults.discord, "https://discord.gg/playhorizon");
-        assert_eq!(defaults.sponsor, "https://opencollective.com/horizonrust");
-        assert_eq!(defaults.website, "https://playhorizon.dev");
+        assert_eq!(defaults.discord, "");
+        assert_eq!(defaults.sponsor, "");
+        assert_eq!(defaults.website, "https://github.com/rustcraft-launcher/rustcraft");
         assert_eq!(
             Links::parse(r#"{"roadmap":"https://example.org/tasks","docs":" "}"#),
             Links {

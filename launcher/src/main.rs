@@ -19,7 +19,6 @@ mod blocks;
 mod build_mode;
 mod cli;
 mod cli_tools;
-mod collection;
 mod console;
 mod console_page;
 mod cull;
@@ -78,7 +77,6 @@ mod notes_cache;
 mod owner_page;
 mod packs_page;
 mod partner;
-mod perf;
 mod picture_cache;
 mod plate;
 mod play_step;
@@ -116,7 +114,6 @@ use horizon_launcher::instances;
 use horizon_launcher::native_mods;
 use horizon_launcher::native_status;
 use horizon_launcher::storage;
-use horizon_launcher::telemetry;
 use native_consent::PendingConsent;
 use scrollbar::Scrollbar;
 use std::borrow::Cow;
@@ -447,12 +444,6 @@ struct Launcher {
     wardrobe_reload: bool,
     /// The Shop page's basket and choices (`wardrobe_page/shop.rs`).
     shop: wardrobe_page::Shop,
-    /// The cosmetics service's last word on the founder set's window (`GET /v1/shop`): whether
-    /// the top bar has the Wardrobe page with cosmetics off (`wardrobe_shown`).
-    shop_status: Option<horizon_launcher::wardrobe::Claim>,
-    /// The selected account's own answer on it from its last Wardrobe visit, kept on disk (a
-    /// preview the service grants it, its claim).
-    shop_kept: Option<horizon_launcher::wardrobe::Claim>,
     /// Work the look out again on the next frame (a launcher theme put on or taken off).
     restyle: bool,
     /// Why the last picture for Home's background was refused.
@@ -554,23 +545,13 @@ struct Launcher {
     proxy_input: line_edit::LineEdit,
     proxy_focused: bool,
     proxy_focus: FocusHandle,
-    /// Opt-in data collection: the player's answer and Settings' section (`collection`).
-    collection: collection::Collection,
     /// Settings' "Connect an AI agent" (`agents_page`).
     agents: agents_page::AgentsUi,
-    /// How many play RustCraft now, while the server answers ("N playing now" on the Play page).
-    playing: Option<u64>,
-    /// How many play on the official server now, while it answers ("M on the official SMP").
-    official_players: Option<u64>,
     tx: Sender<Msg>,
     rx: Receiver<Msg>,
     _appearance: Subscription,
     /// Redraws when the window gains or loses focus: the sky moves only in front.
     _activation: Subscription,
-    /// The session's measurements (`perf.rs`), and when the steps they time began.
-    perf: perf::Perf,
-    install_started: Option<Instant>,
-    prepare_started: Option<Instant>,
     /// The version the preparation under way is for: its end checks that one is ready.
     prepare_tag: Option<String>,
     /// The download under way as first seen (when, files done), for the time left.
@@ -595,11 +576,8 @@ struct Launcher {
     mod_preview: glass_mod_states::Preview,
     /// Modrinth projects' icon URLs (`instance_mods.rs`).
     project_icons: instance_mods::ProjectIcons,
-    play_pressed: Option<Instant>,
     /// The step the start in progress said last (`play_step`).
     play_step: play_step::PlayStep,
-    /// `rustcraft benchmark` started this window to measure it.
-    bench: Option<perf::Bench>,
     /// The Modpacks page: the imported packs (read when the page first opens), the one shown,
     /// the report's filter, and the pipeline step running now with its log.
     packs: Vec<horizon_launcher::modpacks::Imported>,
@@ -659,12 +637,11 @@ struct Launcher {
 
 actions!(horizon_launcher, [Quit, CloseWindow]);
 
-/// What closing the last window does: stop the servers this launcher started, send the telemetry,
-/// exit. A game that is running keeps running. Cmd+Q goes through here too.
+/// What closing the last window does: stop the servers this launcher started, then exit. A game
+/// that is running keeps running. Cmd+Q goes through here too.
 fn shut_down(cx: &mut App) {
     eprintln!("SHUTDOWN called");
     servers_page::stop_on_quit();
-    telemetry::send_before_exit();
     // A downloaded launcher update goes in once this process has exited; the game keeps running.
     horizon_launcher::update_handoff::on_close();
     cx.quit()

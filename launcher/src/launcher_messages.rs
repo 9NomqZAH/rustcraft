@@ -12,29 +12,10 @@ impl Launcher {
             self.game_packs.stale();
             changed = true;
         }
-        self.perf.tick();
-        match self.bench.as_mut().map(|b| b.tick(&self.perf)) {
-            Some(perf::Step::Go(page)) => {
-                let pages: Vec<Page> = (Page::ALL.iter().map(|p| p.0))
-                    .filter(|p| !matches!(p, Page::Wardrobe | Page::Shop) || self.wardrobe_shown())
-                    .collect();
-                self.go(pages[page % pages.len()]);
-                changed = true;
-            }
-            Some(perf::Step::Scroll) => {
-                self.go(Page::Versions);
-                changed = true;
-            }
-            Some(perf::Step::Quit) => cx.quit(),
-            Some(perf::Step::Wait) | None => {}
-        }
         while let Ok(msg) = self.rx.try_recv() {
             changed = true;
             match msg {
                 Msg::Releases(r) => {
-                    if let (Ok(_), Some(checked)) = (&r, self.checked) {
-                        self.perf.record_since("launcher.release_list_ms", checked);
-                    }
                     if let Ok(list) = &r {
                         horizon_launcher::nightly::note_published(list);
                         // Nightlies of one day are ordered by when they came out, known now.
@@ -60,9 +41,8 @@ impl Launcher {
                     }
                 }
                 Msg::Links(links) => {
-                    // The official server may have moved: its list entry and its count follow.
+                    // The official server may have moved: its list entry follows.
                     self.multiplayer.stale();
-                    telemetry::set_official_server(&links.official_server);
                     self.links = links;
                     self.follow_min_launcher(cx);
                 }
@@ -112,8 +92,6 @@ impl Launcher {
                         Err(e) => self.sign_in_state = Some(SignInState::Done(Err(e))),
                     }
                 }
-                Msg::Playing(playing) => self.playing = playing,
-                Msg::OfficialPlayers(players) => self.official_players = players,
                 Msg::JavaGame(id, home, cmd) => {
                     self.starting_client = None;
                     self.starting_instance = None;
@@ -191,14 +169,6 @@ impl Launcher {
                     let for_instance = self.instance_install.take_if(|t| *t == tag).is_some();
                     let manual_target = self.manual_install_for.take();
                     let stable = self.stable_install.take_if(|r| r.tag == tag);
-                    if let (Ok(()), Some(started)) = (&result, self.install_started.take()) {
-                        let name = if as_update.is_some() {
-                            "launcher.update_ms"
-                        } else {
-                            "launcher.install_ms"
-                        };
-                        self.perf.record_since(name, started);
-                    }
                     match result {
                         Ok(()) => {
                             if as_update.is_some()
@@ -414,12 +384,6 @@ impl Launcher {
                 // Old versions log their session; it never reaches the window.
                 Msg::Line(_, line) if line.contains("Session ID is") => {}
                 Msg::Line(job, line) => {
-                    if job == Job::Client && line.starts_with(perf::GAME_FIRST_FRAME) {
-                        if let Some(pressed) = self.play_pressed.take() {
-                            self.perf
-                                .record_since("launcher.play_to_game_frame_ms", pressed);
-                        }
-                    }
                     // The MCP server keeps its own server's log; the launcher's are the preparer's
                     // and the game's.
                     if job != Job::Server {
@@ -444,9 +408,6 @@ impl Launcher {
                             // else is starting; one it failed for cannot.
                             if error.is_some() {
                                 self.play_when_prepared = None;
-                            }
-                            if let (None, Some(started)) = (&error, self.prepare_started.take()) {
-                                self.perf.record_since("launcher.prepare_ms", started);
                             }
                             // A preparer process's exit status says little, so its last line
                             // follows; the launcher's own errors are full sentences already.

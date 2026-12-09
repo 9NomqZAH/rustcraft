@@ -117,7 +117,6 @@ impl Launcher {
         let tx = self.tx.clone();
         let tag = release.tag.clone();
         self.installing = Some((tag.clone(), 0.0));
-        self.install_started = Some(Instant::now());
         self.bar = (0., 0.);
         clear_install_error_for(&mut self.install_error, &tag);
         let stable = self
@@ -352,7 +351,6 @@ impl Launcher {
             }
         });
         self.preparing = true;
-        self.prepare_started = Some(Instant::now());
         self.download_seen = None;
         true
     }
@@ -594,7 +592,6 @@ impl Launcher {
         self.starting_client = Some(tag.clone());
         self.client_build = Some(tag.clone());
         self.starting_instance = instance_id.clone();
-        self.play_pressed = Some(Instant::now());
         let tx = self.tx.clone();
         let auto = self
             .instances

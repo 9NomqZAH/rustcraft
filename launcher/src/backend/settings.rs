@@ -108,14 +108,6 @@ pub struct Settings {
     /// a theme being one look.
     #[serde(default)]
     pub appearance: Appearance,
-    /// The player has read what the "I'm playing" ping holds (`telemetry::PING`): on the
-    /// first-run question, or on the Play page once if they answered that before it existed.
-    #[serde(default)]
-    pub ping_notice_seen: bool,
-    /// The player turned the anonymous "I'm playing" ping off (`telemetry::PING`): the game is
-    /// started with `HORIZON_NO_HEARTBEAT`. On by default, as upstream sends it.
-    #[serde(default)]
-    pub ping_off: bool,
     /// The look's flourishes, each on or off (`effects`): glow, gradients, the hover shine.
     #[serde(default)]
     pub effects: crate::effects::Effects,

@@ -747,7 +747,7 @@ impl Launcher {
         let filtered = count > 0;
         // The terminal (the mockup's `logbox`): black under the glass, Geist Mono 12 on 1.7, the
         // warnings and errors in their colours, a caret after the last line while the game runs.
-        let title = if from_file { "latest.log" } else { "horizon" };
+        let title = if from_file { "latest.log" } else { "rustcraft" };
         let bar = div()
             .flex()
             .flex_none()

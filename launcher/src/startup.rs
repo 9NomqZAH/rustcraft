@@ -96,7 +96,6 @@ fn run_launcher() {
     eprintln!("MARK 5");
     let _location_error = horizon_launcher::data_location::startup();
     eprintln!("MARK 6");
-    perf::process_started();
     eprintln!("MARK 7");
     backend::exe_path();
     eprintln!("MARK 8");
@@ -162,14 +161,7 @@ fn run_launcher() {
                     #[cfg(target_os = "linux")]
                     window_decorations: Some(gpui::WindowDecorations::Client),
                     app_id: Some("rustcraft".into()),
-                    // GPUI draws a window without focus at most every 33 ms to save energy. A
-                    // benchmark's window often starts without it (KDE keeps focus from windows
-                    // a background process opens), and it measures drawing, not that limit.
-                    inactive_frame_interval: if perf::Bench::wanted() {
-                        None
-                    } else {
-                        WindowOptions::default().inactive_frame_interval
-                    },
+                    inactive_frame_interval: WindowOptions::default().inactive_frame_interval,
                     ..Default::default()
                 },
                 |window, cx| cx.new(|cx| crate::window_root::Shell::new(window, cx)),
