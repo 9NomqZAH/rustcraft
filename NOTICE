@@ -1,0 +1,15 @@
+RustCraft
+=========
+
+RustCraft is a fork of Horizon <https://gitlab.com/horizon-rust/horizon>.
+
+The base code is copyright the Horizon contributors and licensed under the
+GNU Lesser General Public License, Version 3.0 (see LICENSE). RustCraft's
+modifications are licensed under the same license.
+
+Bundled fonts (crates/horizon-theme/fonts/) are used under the SIL Open Font
+License 1.1; each font's license text sits next to it (OFL-*.txt).
+
+RustCraft is not affiliated with, endorsed by, or sponsored by Mojang,
+Microsoft, or the Horizon project. "Minecraft" is a trademark of Mojang
+Synergies AB.
