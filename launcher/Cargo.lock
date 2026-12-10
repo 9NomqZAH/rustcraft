@@ -3110,13 +3110,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "horizon-mcp"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "horizon-mod-api-gen"
 version = "0.1.0"
 dependencies = [
@@ -6261,7 +6254,6 @@ dependencies = [
  "horizon-cosmetics",
  "horizon-friends",
  "horizon-launcher-scenery",
- "horizon-mcp",
  "horizon-mod-api-gen",
  "horizon-mod-vocab",
  "horizon-platform",

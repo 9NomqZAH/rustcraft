@@ -1,8 +1,8 @@
 //! Horizon's optional extras (minimap, lighting, inventory tools): their
 //! settings, kept in `horizon-extras.txt` next to `options.txt` so that file
 //! stays exactly vanilla's, and the logic behind them. Every extra is off by
-//! default; see `docs/extras.md`. Horizon's own switches outside the Extras page
-//! (No AI, Agent Control) are kept here too.
+//! default; see `docs/extras.md`. RustCraft's own switches outside the Extras page
+//! (`noAi`, `agentControl`) are kept here too for file compatibility.
 use std::{collections::VecDeque, fs, path::Path};
 
 pub const FILE: &str = "rustcraft-extras.txt";
@@ -140,8 +140,8 @@ pub struct Extras {
     pub chat_animation: bool,
     /// The indicator bar at the left of a chat line (on by default, as vanilla).
     pub chat_indicator: bool,
-    /// No AI: every AI feature hidden and off. RustCraft ships without AI features, so this is
-    /// always on and the file's `noAi` line can't turn it off (`horizon_core::no_ai`).
+    /// No AI: every AI feature hidden and off. Always on in RustCraft; the file's
+    /// `noAi` line can't turn it off (`horizon_core::no_ai`).
     pub no_ai: bool,
     /// Agents may control the game the player starts: it opens its control socket for
     /// horizon-ctl and MCP clients (off by default; an agent's own launch always opens it).
@@ -823,7 +823,7 @@ impl Item {
             }
             Item::ChatIndicator => "The coloured bar at the left of a chat line.",
             Item::NoAi => {
-                "Hides and turns off every AI feature: agent control, horizon-ctl and the MCP servers. The launcher's switch too."
+                "Every AI feature is hidden and off; the setting is always on."
             }
             Item::Splitscreen => {
                 "In a world, another controller can join as a new player: press A when it asks, then pick a profile and where to play."

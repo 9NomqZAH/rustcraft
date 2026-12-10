@@ -961,7 +961,7 @@ enum Cmd {
     },
 }
 
-/// The CLI's definition, for the MCP tools generated from it (cli_tools.rs).
+/// The CLI's clap definition (shell completions).
 pub fn command() -> clap::Command {
     <Cli as clap::CommandFactory>::command()
 }
