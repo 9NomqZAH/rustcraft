@@ -26,26 +26,26 @@ pub const WITHDRAWN_PARTNER_SERVER: &str = "afri-network.co.za";
 pub const OFFICIAL_SERVER_STATUS: &str = "";
 
 /// RustCraft's website: its GitHub repository until it has a domain.
-pub const WEBSITE: &str = "https://github.com/rustcraft-launcher/rustcraft";
+pub const WEBSITE: &str = "https://github.com/9NomqZAH/rustcraft";
 
 /// The launcher's download page, named when the game refuses a folder the launcher never
 /// registered (a launcher too old to register it).
-pub const LAUNCHER_DOWNLOAD: &str = "https://github.com/rustcraft-launcher/rustcraft/releases";
+pub const LAUNCHER_DOWNLOAD: &str = "https://github.com/9NomqZAH/rustcraft/releases";
 
 /// Minecraft's product links, offered by the official build's Mods screen.
 pub const MINECRAFT_WEBSITE: &str = "https://minecraft.net";
 pub const MINECRAFT_ISSUES: &str = "https://bugs.mojang.com";
 
 /// The GitHub repository whose main branch is trusted for prebuilt native-mod base commits.
-pub const HORIZON_GITHUB_REPO: &str = "rustcraft-launcher/rustcraft";
+pub const HORIZON_GITHUB_REPO: &str = "9NomqZAH/rustcraft";
 
 /// RustCraft's license and issue tracker, offered by the official build's Mods screen.
 pub const LICENSE: &str =
-    "https://github.com/rustcraft-launcher/rustcraft/blob/main/LICENSE";
-pub const ISSUES: &str = "https://github.com/rustcraft-launcher/rustcraft/issues";
+    "https://github.com/9NomqZAH/rustcraft/blob/main/LICENSE";
+pub const ISSUES: &str = "https://github.com/9NomqZAH/rustcraft/issues";
 /// The launcher's README, linked from its settings.
 pub const LAUNCHER_README: &str =
-    "https://github.com/rustcraft-launcher/rustcraft/blob/main/launcher/README.md";
+    "https://github.com/9NomqZAH/rustcraft/blob/main/launcher/README.md";
 
 /// Modpack file hosts, including GitHub's release redirects and the loader's Maven repository.
 /// The launcher and porting CLI pass this policy to the platform's checked downloader.
@@ -77,7 +77,7 @@ pub const STUN_SERVERS: &[&str] = &["stun.cloudflare.com:3478", "stun.l.google.c
 
 /// Play with Friends' troubleshooting page, shown to hosts nobody can reach.
 pub const FRIENDS_HELP: &str =
-    "https://github.com/rustcraft-launcher/rustcraft/blob/main/docs/play-with-friends.md";
+    "https://github.com/9NomqZAH/rustcraft/blob/main/docs/play-with-friends.md";
 
 /// RustCraft community invite used by launcher defaults: none yet.
 pub const COMMUNITY_DISCORD: &str = "";
@@ -89,7 +89,7 @@ pub const HOSTING_PARTNER: &str = "";
 pub const SHOP: &str = "";
 
 /// The official launcher installer's product home.
-pub const LAUNCHER_ABOUT: &str = "https://github.com/rustcraft-launcher/rustcraft";
+pub const LAUNCHER_ABOUT: &str = "https://github.com/9NomqZAH/rustcraft";
 
 /// Cargo's canonical source identity for the crates.io registry.
 pub const CARGO_CRATES_IO_SOURCE: &str = "registry+https://github.com/rust-lang/crates.io-index";

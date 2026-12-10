@@ -7431,7 +7431,7 @@ pub fn {f}("
         let defaults = Links::default();
         assert_eq!(defaults.discord, "");
         assert_eq!(defaults.sponsor, "");
-        assert_eq!(defaults.website, "https://github.com/rustcraft-launcher/rustcraft");
+        assert_eq!(defaults.website, "https://github.com/9NomqZAH/rustcraft");
         assert_eq!(
             Links::parse(r#"{"roadmap":"https://example.org/tasks","docs":" "}"#),
             Links {
