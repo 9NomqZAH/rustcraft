@@ -301,7 +301,6 @@ impl Launcher {
                         ))
                     }),
             )
-            .children(self.agents_section(cx))
     }
 
     pub(crate) fn request_native_build_consent(&mut self) {
@@ -915,5 +914,31 @@ impl Launcher {
             None => tr("Another account").to_owned(),
         };
         (title, detail, action)
+    }
+
+    /// The No AI row: always shown, so it can be turned off again.
+    pub(crate) fn no_ai_row(&mut self, n: usize, cx: &mut Context<Self>) -> Div {
+        let t = self.theme;
+        let on = backend::no_ai();
+        let toggle =
+            switch("no-ai", on, &t).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                this.no_ai_status = backend::set_no_ai(!on).err().map(|e| (false, e));
+                cx.notify();
+            }));
+        index_row(
+            n,
+            tr("No AI"),
+            Some(
+                div()
+                    .child(tr(if on {
+                        "On: every AI feature is hidden and off. The game opens no control socket."
+                    } else {
+                        "Hides and turns off every AI feature in the game."
+                    }))
+                    .into_any_element(),
+            ),
+            Some(toggle.into_any_element()),
+            &t,
+        )
     }
 }

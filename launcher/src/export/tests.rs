@@ -93,7 +93,7 @@ fn home(name: &str) -> PathBuf {
         // The game also ends a line at a lone CR.
         b"lang:fr_ch\r\nlastServer:play.example.net:25570\r\nfov:0.5\rlastServer:typed.example.net\rgamma:1\n",
     );
-    put(&home.join("horizon-graphics.txt"), b"preset:high\n");
+    put(&home.join("rustcraft-graphics.txt"), b"preset:high\n");
     put(
         &home.join("servers.dat"),
         &servers_dat(&[shown_server(), joined_server(), joined_double_server()]),
@@ -176,7 +176,7 @@ fn a_zip_has_the_instance_and_the_picked_world_and_nothing_private() {
     assert_eq!(
         names(&out),
         [
-            "horizon-graphics.txt",
+            "rustcraft-graphics.txt",
             "horizon-mods/coords/horizon-mod.toml",
             "options.txt",
             "resourcepacks/Glass.zip",
@@ -295,7 +295,7 @@ fn an_mrpack_lists_what_modrinth_serves_and_carries_the_rest() {
         names(&out),
         [
             "modrinth.index.json",
-            "overrides/horizon-graphics.txt",
+            "overrides/rustcraft-graphics.txt",
             "overrides/horizon-mods/coords/horizon-mod.toml",
             "overrides/options.txt",
             "overrides/resourcepacks/Own.zip",

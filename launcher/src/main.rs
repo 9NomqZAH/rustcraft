@@ -14,11 +14,9 @@ mod launcher_render;
 mod launcher_setup;
 mod widgets;
 pub(crate) use widgets::*;
-mod agents_page;
 mod blocks;
 mod build_mode;
 mod cli;
-mod cli_tools;
 mod console;
 mod console_page;
 mod cull;
@@ -59,7 +57,6 @@ mod launch_page;
 mod line_edit;
 mod location_page;
 mod markdown;
-mod mcp;
 mod microsoft;
 mod mod_icons;
 mod modpacks_page;
@@ -545,8 +542,8 @@ struct Launcher {
     proxy_input: line_edit::LineEdit,
     proxy_focused: bool,
     proxy_focus: FocusHandle,
-    /// Settings' "Connect an AI agent" (`agents_page`).
-    agents: agents_page::AgentsUi,
+    /// What the last No AI switch said, and whether it went well.
+    no_ai_status: Option<(bool, String)>,
     tx: Sender<Msg>,
     rx: Receiver<Msg>,
     _appearance: Subscription,

@@ -87,7 +87,7 @@ pub const PICTURE: &str = "icon.png";
 
 /// The most an instance's picture file may weigh: a photo, not a film.
 pub const MAX_PICTURE_FILE: u64 = 64 << 20;
-/// The most a small settings text (options.txt, horizon-graphics.txt) may weigh; real ones are
+/// The most a small settings text (options.txt, rustcraft-graphics.txt) may weigh; real ones are
 /// kilobytes.
 pub const MAX_TEXT_FILE: u64 = 4 << 20;
 /// The most a world's level.dat may weigh, as stored (gzip); real ones are kilobytes.

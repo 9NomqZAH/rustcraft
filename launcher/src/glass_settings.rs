@@ -669,9 +669,7 @@ impl Launcher {
             .child(self.game_architecture_row(n, cx))
             .child(self.game_args_row(n + 1, cx))
             .child(self.mods_auto_update_row(cx));
-        let ai = section(8)
-            .child(self.no_ai_row(n, cx))
-            .children(self.agents_section(cx));
+        let ai = section(8).child(self.no_ai_row(n, cx));
         let mono = |s: String| {
             div()
                 .font_family(theme::MONO)

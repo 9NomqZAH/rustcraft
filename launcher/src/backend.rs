@@ -18,8 +18,6 @@ pub fn issues_url() -> String {
     horizon_addresses::ISSUES.to_owned()
 }
 pub const README_URL: &str = horizon_addresses::LAUNCHER_README;
-/// The modding docs page the agents section links to: the project's repository for now.
-pub const AGENT_DOCS_URL: &str = "https://github.com/rustcraft-launcher/rustcraft";
 /// This launcher's version: the release workflow sets `HORIZON_LAUNCHER_VERSION` from the
 /// tag it builds (no version-bump commits); other builds say Cargo.toml's.
 pub const VERSION: &str = version_or(option_env!("HORIZON_LAUNCHER_VERSION"));
@@ -2743,7 +2741,7 @@ pub fn game_home() -> PathBuf {
 }
 
 /// Whether No AI is on: every AI feature hidden and off (`horizon_platform::no_ai`, kept in the
-/// game's `horizon-extras.txt` so the game reads the same switch).
+/// game's `rustcraft-extras.txt` so the game reads the same switch).
 pub fn no_ai() -> bool {
     horizon_platform::no_ai::is_on(&game_home())
 }
@@ -2872,7 +2870,7 @@ fn adapter_backend(line: &str) -> Option<&str> {
 }
 
 /// The game's graphics settings file in its home (the game's `graphics.rs`).
-const GRAPHICS_FILE: &str = "horizon-graphics.txt";
+const GRAPHICS_FILE: &str = "rustcraft-graphics.txt";
 
 /// The graphics API (the game's setting name, and its label) Auto switches to after a native
 /// crash at the renderer's start on `crashed`. Windows: DirectX 12 (#746), which then never

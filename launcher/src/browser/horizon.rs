@@ -27,7 +27,7 @@ const FRESH: Duration = Duration::from_secs(600);
 /// Larger than any index (or ratings file) should be.
 const MAX_INDEX: u64 = index::record::MAX_INDEX;
 /// Where games from before the signed registry list read the index: written for them, never read.
-const CACHE: &str = "mod-browser/horizon-index.json";
+const CACHE: &str = "mod-browser/rustcraft-index.json";
 /// Players' ratings of every project (the registry service, crates/horizon-mod-registry).
 const RATINGS_URL: &str = "https://playhorizon.dev/api/mods/ratings";
 /// Where a player rates a project: the site's GitHub sign-in, which comes back to its page.

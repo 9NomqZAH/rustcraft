@@ -19,7 +19,7 @@ pub const OFFICIAL_ADDRESS: &str = horizon_telemetry::server_status::OFFICIAL_AD
 pub const OFFICIAL_PREVIOUS: &[&str] = horizon_telemetry::server_status::OFFICIAL_PREVIOUS;
 /// Beside servers.dat once the official server was offered, so a player who removes it never
 /// gets it back: the address offered, so a new one moves the list once. The game writes the same file.
-const OFFICIAL_MARKER: &str = "horizon_official_server.txt";
+const OFFICIAL_MARKER: &str = "rustcraft_official_server.txt";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Server {

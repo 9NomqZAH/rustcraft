@@ -5,7 +5,7 @@
 //! (No AI, Agent Control) are kept here too.
 use std::{collections::VecDeque, fs, path::Path};
 
-pub const FILE: &str = "horizon-extras.txt";
+pub const FILE: &str = "rustcraft-extras.txt";
 /// The name the options screen uses while the sort key waits for a key.
 pub const SORT_KEY: &str = "horizon.sort";
 /// The 3D skin layers line, here and in the `options.txt` that held it first.

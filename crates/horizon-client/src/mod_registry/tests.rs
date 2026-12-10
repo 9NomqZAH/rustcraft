@@ -373,7 +373,7 @@ fn the_game_reads_only_the_index_the_launcher_verified() {
         "https://example.org/ruby.hmod",
     ))
     .unwrap();
-    fs::write(home.join("mod-browser/horizon-index.json"), &text).unwrap();
+    fs::write(home.join("mod-browser/rustcraft-index.json"), &text).unwrap();
     assert!(
         load_index(&home, None)
             .unwrap_err()

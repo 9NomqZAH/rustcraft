@@ -24,7 +24,7 @@ fn record(epoch: u64, seq: u64, text: &str) -> Record {
 #[test]
 fn no_record_refuses_even_with_the_old_cache() {
     let home = scratch();
-    let old = home.path().join("mod-browser/horizon-index.json");
+    let old = home.path().join("mod-browser/rustcraft-index.json");
     fs::create_dir_all(old.parent().unwrap()).unwrap();
     fs::write(&old, index_text(1)).unwrap();
     let e = read(home.path(), None).unwrap_err();

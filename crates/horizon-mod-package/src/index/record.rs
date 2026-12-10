@@ -3,7 +3,7 @@
 //! registry list's `(epoch, seq)` and index pin that the launcher writes. The game can't link the signature
 //! verifier (`tools/layers.json`: engine may not use horizon), so it reads through the record with the digest check
 //! alone; the launcher reads by the pin of the list it verified itself. Old games read
-//! `mod-browser/horizon-index.json`, which the launcher still writes for them and v2 never reads.
+//! `mod-browser/rustcraft-index.json`, which the launcher still writes for them and v2 never reads.
 use crate::install_lock::lock_home;
 use serde::{Deserialize, Serialize};
 use std::fs;
