@@ -9,6 +9,16 @@ prepares versions, manages instances, mods, servers and worlds, and starts the g
 > [LICENSE](LICENSE) and [NOTICE](NOTICE). RustCraft's own changes are licensed the same
 > way. RustCraft is not affiliated with Mojang, Microsoft, or the Horizon project.
 
+## Design references
+
+Mockups the launcher UI is being aligned to:
+
+![Settings](design/settings.png)
+
+![Mods](design/mods.png)
+
+![Main menu](design/menu.png)
+
 ## Status
 
 Early fork. The launcher UI has been rebranded (name, icons, colours, fonts) and flattened
