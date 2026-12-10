@@ -140,7 +140,8 @@ pub struct Extras {
     pub chat_animation: bool,
     /// The indicator bar at the left of a chat line (on by default, as vanilla).
     pub chat_indicator: bool,
-    /// No AI: every AI feature hidden and off (`horizon_core::no_ai`; the launcher writes it too).
+    /// No AI: every AI feature hidden and off. RustCraft ships without AI features, so this is
+    /// always on and the file's `noAi` line can't turn it off (`horizon_core::no_ai`).
     pub no_ai: bool,
     /// Agents may control the game the player starts: it opens its control socket for
     /// horizon-ctl and MCP clients (off by default; an agent's own launch always opens it).
@@ -215,7 +216,7 @@ impl Default for Extras {
             fullbright_key: crate::keybinds::KeyBinds::default_of("key.fullbright").into(),
             chat_animation: false,
             chat_indicator: true,
-            no_ai: false,
+            no_ai: true,
             agent_control: false,
             repro_keys: false,
             splitscreen: false,
@@ -372,7 +373,7 @@ impl Extras {
                 FULLBRIGHT_KEY if value.starts_with("key.") => e.fullbright_key = value.to_owned(),
                 "chatAnimation" => e.chat_animation = flag(e.chat_animation),
                 "chatIndicator" => e.chat_indicator = flag(e.chat_indicator),
-                horizon_core::no_ai::KEY => e.no_ai = flag(e.no_ai),
+                horizon_core::no_ai::KEY => e.no_ai = true,
                 "agentControl" => e.agent_control = flag(e.agent_control),
                 "reproKeys" => e.repro_keys = flag(e.repro_keys),
                 "splitscreen" => e.splitscreen = flag(e.splitscreen),
@@ -915,8 +916,8 @@ impl Item {
             Item::Sort => e.sort = !e.sort,
             Item::ChatAnimation => e.chat_animation = !e.chat_animation,
             Item::ChatIndicator => e.chat_indicator = !e.chat_indicator,
-            Item::NoAi => e.no_ai = !e.no_ai,
-            Item::AgentControl => e.agent_control = !e.agent_control,
+            Item::NoAi => e.no_ai = true,
+            Item::AgentControl => e.agent_control = false,
             Item::ReproKeys => e.repro_keys = !e.repro_keys,
             Item::Splitscreen => e.splitscreen = !e.splitscreen,
             Item::WheelCyclesSettings => e.wheel_cycles_settings = !e.wheel_cycles_settings,

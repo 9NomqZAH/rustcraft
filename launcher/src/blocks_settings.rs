@@ -264,8 +264,6 @@ impl Launcher {
                     .child(group("Game", "gamepad"))
                     .child(self.game_architecture_row(n + 5, cx))
                     .child(self.game_args_row(n + 6, cx))
-                    .child(group("AI", "terminal"))
-                    .child(self.no_ai_row(n + 6, cx))
                     .child(group("About", "info-box"))
                     .child(self.location_row(n + 9, cx))
                     .child(index_row(
@@ -916,29 +914,4 @@ impl Launcher {
         (title, detail, action)
     }
 
-    /// The No AI row: always shown, so it can be turned off again.
-    pub(crate) fn no_ai_row(&mut self, n: usize, cx: &mut Context<Self>) -> Div {
-        let t = self.theme;
-        let on = backend::no_ai();
-        let toggle =
-            switch("no-ai", on, &t).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                this.no_ai_status = backend::set_no_ai(!on).err().map(|e| (false, e));
-                cx.notify();
-            }));
-        index_row(
-            n,
-            tr("No AI"),
-            Some(
-                div()
-                    .child(tr(if on {
-                        "On: every AI feature is hidden and off. The game opens no control socket."
-                    } else {
-                        "Hides and turns off every AI feature in the game."
-                    }))
-                    .into_any_element(),
-            ),
-            Some(toggle.into_any_element()),
-            &t,
-        )
-    }
 }

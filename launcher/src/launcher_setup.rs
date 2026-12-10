@@ -195,7 +195,6 @@ impl Launcher {
             ),
             proxy_focused: false,
             proxy_focus: cx.focus_handle(),
-            no_ai_status: None,
             settings,
             settings_save_error: migration_error,
             links: backend::Links::default(),

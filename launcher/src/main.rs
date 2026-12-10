@@ -542,8 +542,6 @@ struct Launcher {
     proxy_input: line_edit::LineEdit,
     proxy_focused: bool,
     proxy_focus: FocusHandle,
-    /// What the last No AI switch said, and whether it went well.
-    no_ai_status: Option<(bool, String)>,
     tx: Sender<Msg>,
     rx: Receiver<Msg>,
     _appearance: Subscription,
@@ -637,7 +635,6 @@ actions!(horizon_launcher, [Quit, CloseWindow]);
 /// What closing the last window does: stop the servers this launcher started, then exit. A game
 /// that is running keeps running. Cmd+Q goes through here too.
 fn shut_down(cx: &mut App) {
-    eprintln!("SHUTDOWN called");
     servers_page::stop_on_quit();
     // A downloaded launcher update goes in once this process has exited; the game keeps running.
     horizon_launcher::update_handoff::on_close();
@@ -687,9 +684,7 @@ fn menus() -> Vec<Menu> {
 mod startup;
 
 fn main() {
-    eprintln!("MAIN ENTER");
     startup::run();
-    eprintln!("MAIN LEAVE");
 }
 
 /// Whether the click `event` began with the mouse-down that closed a menu at `closed_at`.

@@ -56,16 +56,12 @@ pub(super) fn add_fonts(cx: &mut App) {
 }
 
 fn run_launcher() {
-    eprintln!("MARK 1");
     // First, before any other thread reads the environment.
     horizon_launcher::update_handoff::take_min_restarted_env();
-    eprintln!("MARK 2");
     horizon_platform::mod_package::holder::retain_capability();
-    eprintln!("MARK 3");
     if let Some(code) = native_mods::internals_rustc_wrapper() {
         std::process::exit(code);
     }
-    eprintln!("MARK 4");
     if let Err(error) = console::attach_for_cli() {
         eprintln!(
             "{}",
@@ -93,25 +89,17 @@ fn run_launcher() {
     // A broken location must still open a window: startup() falls back to the default
     // folders and records the error, which Settings shows with Retry and Use the default folder.
     // It keeps the migration lease for the life of the process.
-    eprintln!("MARK 5");
     let _location_error = horizon_launcher::data_location::startup();
-    eprintln!("MARK 6");
-    eprintln!("MARK 7");
     backend::exe_path();
-    eprintln!("MARK 8");
     if let Some(code) = horizon_launcher::update_handoff::run() {
         std::process::exit(code);
     }
-    eprintln!("MARK 9");
     #[cfg(windows)]
     backend::remove_replaced_binaries();
-    eprintln!("MARK 10");
     backend::cleanup_launcher_updates();
-    eprintln!("MARK 11");
     // What the launcher downloads goes through the player's proxy, if they set one: the parts
     // that build their own agents (`horizon-port-pack`) are told before anything starts.
     horizon_launcher::proxy::announce(horizon_launcher::backend::Settings::load().proxy);
-    eprintln!("MARK 12");
     // The setup wizard and `rustcraft.exe uninstall` (what Control Panel runs) are windows,
     // not CLI commands: asked of the CLI parser first, `uninstall` was refused as an unknown
     // subcommand, with the error going to the console that Control Panel's start doesn't have.
@@ -124,7 +112,6 @@ fn run_launcher() {
             std::process::exit(code);
         }
     }
-    eprintln!("MARK 13");
     // The GPU's texture limit, which caps the pictures made from disk (`picture_cache`).
     horizon_launcher::pictures::probe_gpu_limit();
     gpui_platform::application()
